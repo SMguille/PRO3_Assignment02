@@ -3,12 +3,12 @@ package via.pro3.model;
 import java.time.LocalDate;
 
 public class Animal {
-    private String registrationNumber;
+    private int registrationNumber; // Changed to int
     private LocalDate date;
     private double weight;
     private String origin;
 
-    public Animal(String registrationNumber, LocalDate date, double weight, String origin) {
+    public Animal(int registrationNumber, LocalDate date, double weight, String origin) {
         this.registrationNumber = registrationNumber;
         this.date = date;
         this.weight = weight;
@@ -17,11 +17,11 @@ public class Animal {
 
     public Animal() {}
 
-    public String getRegistrationNumber() {
+    public int getRegistrationNumber() {
         return registrationNumber;
     }
 
-    public void setRegistrationNumber(String registrationNumber) {
+    public void setRegistrationNumber(int registrationNumber) {
         this.registrationNumber = registrationNumber;
     }
 

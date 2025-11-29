@@ -11,11 +11,11 @@ public class ProductRepository {
 
     public List<Integer> getProductsByAnimalId(int animalId) throws SQLException {
         List<Integer> products = new ArrayList<>();
-        DBConnection db = new DBConnection();
 
-        String query = "SELECT product_id FROM product_animal_link WHERE animal_id = ?";
+        // Updated SQL to use the correct column: 'animal_registration_number'
+        String query = "SELECT product_id FROM product_animal_link WHERE animal_registration_number = ?";
 
-        try (Connection connection = db.openConnection();
+        try (Connection connection = DBConnection.openConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
 
             statement.setInt(1, animalId);

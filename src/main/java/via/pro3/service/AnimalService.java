@@ -21,7 +21,8 @@ public class AnimalService {
         repository.save(animal);
     }
 
-    public Animal getByRegistrationNumber(String registrationNumber) throws SQLException {
+    // Changed String -> int
+    public Animal getByRegistrationNumber(int registrationNumber) throws SQLException {
         return repository.getByRegistrationNumber(registrationNumber);
     }
 

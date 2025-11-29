@@ -4,15 +4,10 @@ import io.grpc.stub.StreamObserver;
 import via.pro3.generated.*;
 import via.pro3.model.Animal;
 import via.pro3.repositories.AnimalRepository;
-import via.pro3.repositories.DBConnection;
 import via.pro3.repositories.ProductRepository;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class SlaughterhouseImpl extends SlaughterhouseGrpc.SlaughterhouseImplBase {
@@ -26,7 +21,11 @@ public class SlaughterhouseImpl extends SlaughterhouseGrpc.SlaughterhouseImplBas
         try {
             animalIds = animalRepository.getAnimalsByProductId(request.getProductId());
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            responseObserver.onError(io.grpc.Status.INTERNAL
+                    .withDescription("Database error: " + e.getMessage())
+                    .withCause(e)
+                    .asRuntimeException());
+            return;
         }
 
         AnimalsResponse response = AnimalsResponse.newBuilder()
@@ -39,22 +38,25 @@ public class SlaughterhouseImpl extends SlaughterhouseGrpc.SlaughterhouseImplBas
 
     @Override
     public void getProductsByAnimalId(AnimalRequest request, StreamObserver<ProductsResponse> responseObserver) {
-
-        System.out.println("Received request: " + request.toString());
+        System.out.println("Received request for Animal ID: " + request.getAnimalId());
 
         List<Integer> productIds;
-        try
-        {
+        try {
+            // No conversion needed! getAnimalId() is already an int.
             productIds = productRepository.getProductsByAnimalId(request.getAnimalId());
+        } catch (SQLException e) {
+            responseObserver.onError(io.grpc.Status.INTERNAL
+                    .withDescription("Database error: " + e.getMessage())
+                    .withCause(e)
+                    .asRuntimeException());
+            return;
         }
-        catch (SQLException e) {throw new RuntimeException(e);}
 
         ProductsResponse response = ProductsResponse.newBuilder()
                 .addAllProductIds(productIds)
                 .build();
 
         responseObserver.onNext(response);
-
         responseObserver.onCompleted();
     }
 
@@ -62,7 +64,7 @@ public class SlaughterhouseImpl extends SlaughterhouseGrpc.SlaughterhouseImplBas
         animalRepository.save(animal);
     }
 
-    public Animal findByRegistrationNumber(String regNumber) throws SQLException {
+    public Animal findByRegistrationNumber(int regNumber) throws SQLException {
         return animalRepository.getByRegistrationNumber(regNumber);
     }
 
